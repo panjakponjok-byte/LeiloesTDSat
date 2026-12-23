@@ -8,12 +8,12 @@
  * @author Adm
  */
 public class ProdutosDTO {
-    private Integer id;
+    private java.math.BigInteger id;
     private String nome;
     private Integer valor;
     private String status;
 
-    public Integer getId() {
+    public java.math.BigInteger getId() {
         return id;
     }
 
@@ -29,7 +29,7 @@ public class ProdutosDTO {
         return status;
     }
 
-    public void setId(Integer id) {
+    public void setId(java.math.BigInteger id) {
         this.id = id;
     }
 

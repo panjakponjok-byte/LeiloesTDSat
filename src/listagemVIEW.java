@@ -18,6 +18,16 @@ public class listagemVIEW extends javax.swing.JFrame {
      */
     public listagemVIEW() {
         initComponents();
+        setTitle("Leilões | Produtos");
+        setLocationRelativeTo(null);
+        jLabel2.setVisible(false);
+        jScrollPane2.setVisible(false);
+        btnVender.setVisible(false);
+        btnVendas.setVisible(false);
+        listaProdutos.setDefaultEditor(Object.class, null);
+        listaProdutos.getTableHeader().setReorderingAllowed(false);
+        listaProdutos.getColumnModel().getColumn(1).setPreferredWidth(200);
+        listaProdutos.getAccessibleContext().setAccessibleName("Produtos cadastrados");
         listarProdutos();
     }
 
@@ -201,25 +211,33 @@ public class listagemVIEW extends javax.swing.JFrame {
     private javax.swing.JTable listaProdutos;
     // End of variables declaration//GEN-END:variables
 
-    private void listarProdutos(){
-        try {
-            ProdutosDAO produtosdao = new ProdutosDAO();
-            
-            DefaultTableModel model = (DefaultTableModel) listaProdutos.getModel();
-            model.setNumRows(0);
-            
-            ArrayList<ProdutosDTO> listagem = produtosdao.listarProdutos();
-            
-            for(int i = 0; i < listagem.size(); i++){
-                model.addRow(new Object[]{
-                    listagem.get(i).getId(),
-                    listagem.get(i).getNome(),
-                    listagem.get(i).getValor(),
-                    listagem.get(i).getStatus()
-                });
+    private void listarProdutos() {
+        DefaultTableModel modelo = (DefaultTableModel) listaProdutos.getModel();
+        modelo.setRowCount(0);
+        jLabel1.setText("Consultando...");
+        new javax.swing.SwingWorker<ArrayList<ProdutosDTO>, Void>() {
+            @Override protected ArrayList<ProdutosDTO> doInBackground() throws java.sql.SQLException {
+                return new ProdutosDAO().listarProdutos();
             }
-        } catch (Exception e) {
-        }
-    
+
+            @Override protected void done() {
+                if (!isDisplayable()) return;
+                try {
+                    var produtos = get();
+                    for (ProdutosDTO p : produtos) {
+                        modelo.addRow(new Object[]{p.getId(), p.getNome(), p.getValor(), p.getStatus()});
+                    }
+                    jLabel1.setText(produtos.isEmpty() ? "Nenhum produto" : "Lista de Produtos");
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                    jLabel1.setText("Consulta interrompida");
+                } catch (java.util.concurrent.ExecutionException erro) {
+                    jLabel1.setText("Falha na consulta");
+                    javax.swing.JOptionPane.showMessageDialog(listagemVIEW.this,
+                            "Não foi possível listar os produtos. Confira o MySQL e o arquivo banco.properties.",
+                            "Consulta", javax.swing.JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
     }
 }

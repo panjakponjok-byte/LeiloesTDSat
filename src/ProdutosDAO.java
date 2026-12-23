@@ -15,7 +15,21 @@ public class ProdutosDAO {
         }
     }
 
-    public ArrayList<ProdutosDTO> listarProdutos() {
-        return new ArrayList<>();
+    public ArrayList<ProdutosDTO> listarProdutos() throws SQLException {
+        ArrayList<ProdutosDTO> produtos = new ArrayList<>();
+        String sql = "SELECT id, nome, valor, status FROM produtos ORDER BY id";
+        try (var conexao = new conectaDAO().connectDB();
+             var comando = conexao.prepareStatement(sql);
+             var resultado = comando.executeQuery()) {
+            while (resultado.next()) {
+                ProdutosDTO produto = new ProdutosDTO();
+                produto.setId(resultado.getBigDecimal("id").toBigIntegerExact());
+                produto.setNome(resultado.getString("nome"));
+                produto.setValor(resultado.getObject("valor", Integer.class));
+                produto.setStatus(resultado.getString("status"));
+                produtos.add(produto);
+            }
+        }
+        return produtos;
     }
 }

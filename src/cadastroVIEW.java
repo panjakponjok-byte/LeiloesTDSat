@@ -149,7 +149,21 @@ public class cadastroVIEW extends javax.swing.JFrame {
         if (!btnCadastrar.isEnabled()) return;
         ProdutosDTO produto = new ProdutosDTO();
         produto.setNome(cadastroNome.getText().strip());
-        produto.setValor(Integer.valueOf(cadastroValor.getText().strip()));
+        if (produto.getNome().isBlank() || produto.getNome().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65535) {
+            avisarErro("Informe um nome válido para o produto.");
+            cadastroNome.requestFocusInWindow();
+            return;
+        }
+        try {
+            int valor = Integer.parseInt(cadastroValor.getText().strip());
+            if (valor <= 0) throw new NumberFormatException();
+            produto.setValor(valor);
+        } catch (NumberFormatException erro) {
+            avisarErro("Informe o valor em reais inteiros, de 1 a 2147483647.");
+            cadastroValor.requestFocusInWindow();
+            cadastroValor.selectAll();
+            return;
+        }
         produto.setStatus("A Venda");
         cadastroNome.setEnabled(false);
         cadastroValor.setEnabled(false);

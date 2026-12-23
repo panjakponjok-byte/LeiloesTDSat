@@ -25,10 +25,17 @@ public class listagemVIEW extends javax.swing.JFrame {
         jScrollPane2.setVisible(false);
         btnVender.setVisible(false);
         btnVendas.setVisible(false);
-        listaProdutos.setDefaultEditor(Object.class, null);
+        listaProdutos.setModel(new DefaultTableModel(new String[]{"ID", "Nome", "Valor", "Status"}, 0) {
+            @Override public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
+        });
         listaProdutos.getTableHeader().setReorderingAllowed(false);
         listaProdutos.getColumnModel().getColumn(1).setPreferredWidth(200);
         listaProdutos.getAccessibleContext().setAccessibleName("Produtos cadastrados");
+        jLabel1.setForeground(Tema.CIANO);
+        pack();
+        setMinimumSize(getSize());
         listarProdutos();
     }
 
@@ -168,34 +175,9 @@ public class listagemVIEW extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(listagemVIEW.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(listagemVIEW.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(listagemVIEW.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(listagemVIEW.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new listagemVIEW().setVisible(true);
-            }
+        java.awt.EventQueue.invokeLater(() -> {
+            Tema.instalar();
+            new listagemVIEW().setVisible(true);
         });
     }
 

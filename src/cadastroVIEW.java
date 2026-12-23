@@ -168,16 +168,24 @@ public class cadastroVIEW extends javax.swing.JFrame {
                 btnProdutos.setEnabled(true);
                 try {
                     get();
+                    javax.swing.JOptionPane.showMessageDialog(cadastroVIEW.this,
+                            "Produto cadastrado com sucesso.", "Cadastro", javax.swing.JOptionPane.INFORMATION_MESSAGE);
                     cadastroNome.setText("");
                     cadastroValor.setText("");
+                    cadastroNome.requestFocusInWindow();
                 } catch (InterruptedException erro) {
                     Thread.currentThread().interrupt();
+                    avisarErro("Operação interrompida. Consulte os produtos antes de tentar novamente.");
                 } catch (java.util.concurrent.ExecutionException erro) {
-                    java.util.logging.Logger.getLogger("Leiloes").warning("Cadastro não confirmado.");
+                    avisarErro("Cadastro não confirmado. Verifique o MySQL e o arquivo banco.properties.");
                 }
             }
         }.execute();
     }//GEN-LAST:event_btnCadastrarActionPerformed
+
+    private void avisarErro(String mensagem) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensagem, "Cadastro", javax.swing.JOptionPane.ERROR_MESSAGE);
+    }
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
         listagemVIEW listagem = new listagemVIEW(); 

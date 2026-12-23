@@ -19,6 +19,7 @@ public class listagemVIEW extends javax.swing.JFrame {
     public listagemVIEW() {
         initComponents();
         setTitle("Leilões | Produtos");
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         jLabel2.setVisible(false);
         jScrollPane2.setVisible(false);

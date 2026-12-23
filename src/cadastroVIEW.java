@@ -202,7 +202,14 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
-        listagemVIEW listagem = new listagemVIEW(); 
+        listagemVIEW listagem = new listagemVIEW();
+        listagem.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override public void windowClosed(java.awt.event.WindowEvent evento) {
+                setVisible(true);
+                cadastroNome.requestFocusInWindow();
+            }
+        });
+        setVisible(false);
         listagem.setVisible(true);
     }//GEN-LAST:event_btnProdutosActionPerformed
 

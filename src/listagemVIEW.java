@@ -1,5 +1,7 @@
 
+import java.math.BigInteger;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /*
@@ -21,9 +23,17 @@ public class listagemVIEW extends javax.swing.JFrame {
         setTitle("Leilões | Produtos");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
-        jLabel2.setVisible(false);
-        jScrollPane2.setVisible(false);
-        btnVender.setVisible(false);
+        jLabel2.setLabelFor(id_produto_venda);
+        id_produto_venda.setBackground(Tema.PAINEL);
+        id_produto_venda.setForeground(Tema.TEXTO);
+        id_produto_venda.setCaretColor(Tema.CIANO);
+        id_produto_venda.setToolTipText("Digite o ID ou selecione uma linha da tabela.");
+        id_produto_venda.getInputMap().put(javax.swing.KeyStroke.getKeyStroke("ENTER"), "vender");
+        id_produto_venda.getActionMap().put("vender", new javax.swing.AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) {
+                btnVender.doClick();
+            }
+        });
         btnVendas.setVisible(false);
         listaProdutos.setModel(new DefaultTableModel(new String[]{"ID", "Nome", "Valor", "Status"}, 0) {
             @Override public boolean isCellEditable(int linha, int coluna) {
@@ -33,6 +43,15 @@ public class listagemVIEW extends javax.swing.JFrame {
         listaProdutos.getTableHeader().setReorderingAllowed(false);
         listaProdutos.getColumnModel().getColumn(1).setPreferredWidth(200);
         listaProdutos.getAccessibleContext().setAccessibleName("Produtos cadastrados");
+        listaProdutos.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        listaProdutos.getSelectionModel().addListSelectionListener(e -> {
+            int linha = listaProdutos.getSelectedRow();
+            if (!e.getValueIsAdjusting() && linha >= 0) {
+                id_produto_venda.setText(listaProdutos.getValueAt(linha, 0).toString());
+            }
+        });
+        btnVender.setBackground(Tema.ROXO);
+        btnVender.setForeground(Tema.FUNDO);
         jLabel1.setForeground(Tema.CIANO);
         pack();
         setMinimumSize(getSize());
@@ -154,12 +173,56 @@ public class listagemVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
-        String id = id_produto_venda.getText();
-        
-        ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
-        listarProdutos();
+        String texto = id_produto_venda.getText().strip();
+        BigInteger id = texto.matches("[0-9]{1,20}") ? new BigInteger(texto) : BigInteger.ZERO;
+        if (id.bitLength() > 64 || id.signum() == 0) {
+            JOptionPane.showMessageDialog(this, "Informe um ID válido ou selecione um produto.");
+            id_produto_venda.requestFocusInWindow();
+            return;
+        }
+        int linha = 0;
+        while (linha < listaProdutos.getRowCount() && !id.equals(listaProdutos.getValueAt(linha, 0))) linha++;
+        if (linha == listaProdutos.getRowCount()) {
+            JOptionPane.showMessageDialog(this, "Produto não encontrado na lista.");
+            return;
+        }
+        if (!"A Venda".equals(listaProdutos.getValueAt(linha, 3))) {
+            JOptionPane.showMessageDialog(this, "O produto não está disponível para venda.");
+            return;
+        }
+        String pergunta = "Confirmar a venda de #" + id + " — " + listaProdutos.getValueAt(linha, 1) + "?";
+        String[] opcoes = {"Cancelar", "Confirmar venda"};
+        if (JOptionPane.showOptionDialog(this, pergunta, "Venda", JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE, null, opcoes, opcoes[0]) != 1) return;
+
+        permitirVenda(false);
+        btnVoltar.setEnabled(false);
+        btnVendas.setEnabled(false);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        new javax.swing.SwingWorker<Boolean, Void>() {
+            @Override protected Boolean doInBackground() throws java.sql.SQLException {
+                return new ProdutosDAO().venderProduto(id);
+            }
+            @Override protected void done() {
+                try {
+                    boolean vendido = get();
+                    JOptionPane.showMessageDialog(listagemVIEW.this, vendido
+                            ? "Venda registrada com sucesso." : "O produto não está mais disponível.");
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException erro) {
+                    JOptionPane.showMessageDialog(listagemVIEW.this,
+                            "Venda não confirmada. Confira o MySQL e consulte a lista antes de repetir.",
+                            "Venda", JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+                    btnVoltar.setEnabled(true);
+                    btnVendas.setEnabled(true);
+                    id_produto_venda.setText("");
+                    listarProdutos();
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
@@ -194,7 +257,14 @@ public class listagemVIEW extends javax.swing.JFrame {
     private javax.swing.JTable listaProdutos;
     // End of variables declaration//GEN-END:variables
 
+    private void permitirVenda(boolean habilitar) {
+        btnVender.setEnabled(habilitar);
+        id_produto_venda.setEnabled(habilitar);
+        listaProdutos.setEnabled(habilitar);
+    }
+
     private void listarProdutos() {
+        permitirVenda(false);
         DefaultTableModel modelo = (DefaultTableModel) listaProdutos.getModel();
         modelo.setRowCount(0);
         jLabel1.setText("Consultando...");
@@ -211,6 +281,7 @@ public class listagemVIEW extends javax.swing.JFrame {
                         modelo.addRow(new Object[]{p.getId(), p.getNome(), p.getValor(), p.getStatus()});
                     }
                     jLabel1.setText(produtos.isEmpty() ? "Nenhum produto" : "Lista de Produtos");
+                    permitirVenda(!produtos.isEmpty());
                     if (!produtos.isEmpty()) {
                         listaProdutos.scrollRectToVisible(listaProdutos.getCellRect(produtos.size() - 1, 0, true));
                     }

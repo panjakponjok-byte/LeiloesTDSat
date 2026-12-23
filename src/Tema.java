@@ -18,7 +18,10 @@ final class Tema {
         aplicar(TEXTO, "Button.foreground Label.foreground TextField.foreground Table.foreground");
         aplicar(ROXO, "Component.focusColor Component.focusedBorderColor Button.default.background Button.borderColor");
         aplicar(CIANO, "TableHeader.foreground Table.selectionBackground Component.borderColor TextField.caretForeground");
-        UIManager.put("Table.rowHeight", 30);
+        UIManager.put("Table.rowHeight", 26);
+        UIManager.put("Button.margin", new java.awt.Insets(5, 9, 5, 9));
+        UIManager.put("OptionPane.icon.informationColor", CIANO);
+        UIManager.put("OptionPane.icon.errorColor", new Color(0xFF5555));
         UIManager.put("Component.focusWidth", 3);
     }
 

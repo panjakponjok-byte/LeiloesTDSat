@@ -211,6 +211,9 @@ public class listagemVIEW extends javax.swing.JFrame {
                         modelo.addRow(new Object[]{p.getId(), p.getNome(), p.getValor(), p.getStatus()});
                     }
                     jLabel1.setText(produtos.isEmpty() ? "Nenhum produto" : "Lista de Produtos");
+                    if (!produtos.isEmpty()) {
+                        listaProdutos.scrollRectToVisible(listaProdutos.getCellRect(produtos.size() - 1, 0, true));
+                    }
                 } catch (InterruptedException erro) {
                     Thread.currentThread().interrupt();
                     jLabel1.setText("Consulta interrompida");

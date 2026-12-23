@@ -29,8 +29,15 @@ public class ProdutosDAO {
     }
 
     public ArrayList<ProdutosDTO> listarProdutos() throws SQLException {
+        return consultar("SELECT id, nome, valor, status FROM produtos ORDER BY id");
+    }
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() throws SQLException {
+        return consultar("SELECT id, nome, valor, status FROM produtos WHERE status = 'Vendido' ORDER BY id");
+    }
+
+    private ArrayList<ProdutosDTO> consultar(String sql) throws SQLException {
         ArrayList<ProdutosDTO> produtos = new ArrayList<>();
-        String sql = "SELECT id, nome, valor, status FROM produtos ORDER BY id";
         try (var conexao = new conectaDAO().connectDB();
              var comando = conexao.prepareStatement(sql);
              var resultado = comando.executeQuery()) {

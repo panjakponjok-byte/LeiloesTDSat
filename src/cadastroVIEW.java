@@ -16,6 +16,10 @@ public class cadastroVIEW extends javax.swing.JFrame {
         initComponents();
         setTitle("Leilões | Cadastro de produtos");
         setLocationRelativeTo(null);
+        btnCadastrar.setText("Salvar");
+        getRootPane().setDefaultButton(btnCadastrar);
+        jLabel4.setLabelFor(cadastroNome);
+        jLabel5.setLabelFor(cadastroValor);
     }
 
     /**
@@ -137,22 +141,42 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cadastroNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cadastroNomeActionPerformed
-        
+        cadastroValor.requestFocusInWindow();
         
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        if (!btnCadastrar.isEnabled()) return;
         ProdutosDTO produto = new ProdutosDTO();
-        String nome = cadastroNome.getText();
-        String valor = cadastroValor.getText();
-        String status = "A Venda";
-        produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
-        produto.setStatus(status);
-        
-        ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
-        
+        produto.setNome(cadastroNome.getText().strip());
+        produto.setValor(Integer.valueOf(cadastroValor.getText().strip()));
+        produto.setStatus("A Venda");
+        cadastroNome.setEnabled(false);
+        cadastroValor.setEnabled(false);
+        btnCadastrar.setEnabled(false);
+        btnProdutos.setEnabled(false);
+        new javax.swing.SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() throws java.sql.SQLException {
+                new ProdutosDAO().cadastrarProduto(produto);
+                return null;
+            }
+
+            @Override protected void done() {
+                cadastroNome.setEnabled(true);
+                cadastroValor.setEnabled(true);
+                btnCadastrar.setEnabled(true);
+                btnProdutos.setEnabled(true);
+                try {
+                    get();
+                    cadastroNome.setText("");
+                    cadastroValor.setText("");
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException erro) {
+                    java.util.logging.Logger.getLogger("Leiloes").warning("Cadastro não confirmado.");
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed

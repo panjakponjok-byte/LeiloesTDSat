@@ -10,3 +10,4 @@
 *.key
 *.pem
 *.sql
+banco.properties

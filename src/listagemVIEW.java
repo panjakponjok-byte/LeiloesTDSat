@@ -34,7 +34,6 @@ public class listagemVIEW extends javax.swing.JFrame {
                 btnVender.doClick();
             }
         });
-        btnVendas.setVisible(false);
         listaProdutos.setModel(new DefaultTableModel(new String[]{"ID", "Nome", "Valor", "Status"}, 0) {
             @Override public boolean isCellEditable(int linha, int coluna) {
                 return false;
@@ -226,8 +225,7 @@ public class listagemVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
-        //vendasVIEW vendas = new vendasVIEW(); 
-        //vendas.setVisible(true);
+        new vendasVIEW(this).setVisible(true);
     }//GEN-LAST:event_btnVendasActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
